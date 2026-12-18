@@ -132,7 +132,7 @@ jobs:
                 severity: sev,
                 line: m.line,
                 column: m.column,
-                message: m.message,
+                message: (m.message || "").split(root).join("<repo>"),
               });
             }
           }
