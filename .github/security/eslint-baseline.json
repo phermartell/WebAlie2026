@@ -1,0 +1,299 @@
+{
+  "generatedAt": "2026-12-18",
+  "baseCommit": "c309c688404d3de276b436681887c883bd3b1cce",
+  "summary": {
+    "errors": 19,
+    "warnings": 17,
+    "total": 36
+  },
+  "issues": [
+    {
+      "file": "src/app/api/tts/route.ts",
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "severity": "error",
+      "line": 174,
+      "column": 19,
+      "message": "Unexpected any. Specify a different type."
+    },
+    {
+      "file": "src/app/blog/[slug]/page.tsx",
+      "ruleId": "react/no-unescaped-entities",
+      "severity": "error",
+      "line": 254,
+      "column": 21,
+      "message": "`\"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`."
+    },
+    {
+      "file": "src/app/blog/[slug]/page.tsx",
+      "ruleId": "react/no-unescaped-entities",
+      "severity": "error",
+      "line": 254,
+      "column": 38,
+      "message": "`\"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`."
+    },
+    {
+      "file": "src/app/page.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 13,
+      "column": 7,
+      "message": "'Preloader' is assigned a value but never used."
+    },
+    {
+      "file": "src/app/page.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 87,
+      "column": 10,
+      "message": "'isLoading' is assigned a value but never used."
+    },
+    {
+      "file": "src/app/page.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 87,
+      "column": 21,
+      "message": "'setIsLoading' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/BlogPostInteractive.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 12,
+      "column": 10,
+      "message": "'toc' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/BlogPostInteractive.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 13,
+      "column": 10,
+      "message": "'activeId' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/BlogPostInteractive.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 41,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/BlogPostInteractive.tsx:41:5\n  39 |     });\n  40 |\n> 41 |     setToc(items);\n     |     ^^^^^^ Avoid calling setState() directly within an effect\n  42 |\n  43 |     const observerOptions = {\n  44 |       root: null,"
+    },
+    {
+      "file": "src/components/BlogPostInteractive.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 76,
+      "column": 9,
+      "message": "'scrollToHeading' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/OnThisPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 40,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/OnThisPage.tsx:40:5\n  38 |     });\n  39 |\n> 40 |     setToc(items);\n     |     ^^^^^^ Avoid calling setState() directly within an effect\n  41 |\n  42 |     const observerOptions = {\n  43 |       root: null,"
+    },
+    {
+      "file": "src/components/PostPlayer.tsx",
+      "ruleId": "react-hooks/immutability",
+      "severity": "error",
+      "line": 113,
+      "column": 7,
+      "message": "Error: Cannot access variable before it is declared\n\n`playNativeParagraph` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.\n\n<repo>/src/components/PostPlayer.tsx:113:7\n  111 |       const currentIndex = currentParagraphIndexRef.current;\n  112 |       synthRef.current.cancel();\n> 113 |       playNativeParagraph(currentIndex);\n      |       ^^^^^^^^^^^^^^^^^^^ `playNativeParagraph` accessed before it is declared\n  114 |     }\n  115 |   }, [speed, useFallback, isPlaying]);\n  116 |\n\n<repo>/src/components/PostPlayer.tsx:132:3\n  130 |\n  131 |   // Fallback nativo: leer párrafo\n> 132 |   const playNativeParagraph = (index: number) => {\n      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n> 133 |     if (!synthRef.current || index >= paragraphsRef.current.length) {\n      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n> 134 |       handleStop();\n      …\n      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n> 173 |     synthRef.current.speak(utterance);\n      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n> 174 |   };\n      | ^^^^^ `playNativeParagraph` is declared here\n  175 |\n  176 |   // Reproducción principal\n  177 |   const handlePlay = async () => {"
+    },
+    {
+      "file": "src/components/PostPlayer.tsx",
+      "ruleId": "react-hooks/exhaustive-deps",
+      "severity": "warning",
+      "line": 115,
+      "column": 6,
+      "message": "React Hook useEffect has a missing dependency: 'playNativeParagraph'. Either include it or remove the dependency array."
+    },
+    {
+      "file": "src/components/Spaceship.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 41,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/Spaceship.tsx:41:5\n  39 |\n  40 |   useEffect(() => {\n> 41 |     setMousePos({\n     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  42 |       x: window.innerWidth / 2,\n  43 |       y: window.innerHeight / 2,\n  44 |     });"
+    },
+    {
+      "file": "src/components/monterrey/MonterreyDisenoWebPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 15,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/monterrey/MonterreyDisenoWebPage.tsx:15:5\n  13 |   useEffect(() => {\n  14 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 15 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  16 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  17 |     mq.addEventListener(\"change\", cb);\n  18 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/monterrey/MonterreyGrowthMarketingPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 15,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/monterrey/MonterreyGrowthMarketingPage.tsx:15:5\n  13 |   useEffect(() => {\n  14 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 15 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  16 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  17 |     mq.addEventListener(\"change\", cb);\n  18 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/monterrey/MonterreyPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 16,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/monterrey/MonterreyPage.tsx:16:5\n  14 |   useEffect(() => {\n  15 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 16 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  17 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  18 |     mq.addEventListener(\"change\", cb);\n  19 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/monterrey/MonterreyPage.tsx",
+      "ruleId": "react/jsx-no-comment-textnodes",
+      "severity": "error",
+      "line": 470,
+      "column": 102,
+      "message": "Comments inside children section of tag should be placed inside braces"
+    },
+    {
+      "file": "src/components/monterrey/WhatsAppChat.tsx",
+      "ruleId": "prefer-const",
+      "severity": "error",
+      "line": 58,
+      "column": 9,
+      "message": "'finalServicio' is never reassigned. Use 'const' instead."
+    },
+    {
+      "file": "src/components/monterrey/WhatsAppChat.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 102,
+      "column": 16,
+      "message": "'err' is defined but never used."
+    },
+    {
+      "file": "src/components/puebla/PueblaDisenoWebPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 15,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/puebla/PueblaDisenoWebPage.tsx:15:5\n  13 |   useEffect(() => {\n  14 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 15 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  16 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  17 |     mq.addEventListener(\"change\", cb);\n  18 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/puebla/PueblaGrowthMarketingPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 15,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/puebla/PueblaGrowthMarketingPage.tsx:15:5\n  13 |   useEffect(() => {\n  14 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 15 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  16 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  17 |     mq.addEventListener(\"change\", cb);\n  18 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/puebla/PueblaPage.tsx",
+      "ruleId": "react-hooks/set-state-in-effect",
+      "severity": "error",
+      "line": 16,
+      "column": 5,
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n<repo>/src/components/puebla/PueblaPage.tsx:16:5\n  14 |   useEffect(() => {\n  15 |     const mq = window.matchMedia(\"(min-width: 768px)\");\n> 16 |     setIsDesktop(mq.matches);\n     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  17 |     const cb = (e: MediaQueryListEvent) => setIsDesktop(e.matches);\n  18 |     mq.addEventListener(\"change\", cb);\n  19 |     return () => mq.removeEventListener(\"change\", cb);"
+    },
+    {
+      "file": "src/components/puebla/WhatsAppChat.tsx",
+      "ruleId": "prefer-const",
+      "severity": "error",
+      "line": 66,
+      "column": 9,
+      "message": "'finalServicio' is never reassigned. Use 'const' instead."
+    },
+    {
+      "file": "src/components/puebla/WhatsAppChat.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 116,
+      "column": 16,
+      "message": "'err' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/EcommercePage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 4,
+      "column": 8,
+      "message": "'Link' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/EmailMarketingPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 9,
+      "column": 7,
+      "message": "'stats' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/servicios/IaPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 3,
+      "column": 10,
+      "message": "'useState' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/IaPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 4,
+      "column": 18,
+      "message": "'AnimatePresence' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/IaPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 6,
+      "column": 10,
+      "message": "'SpotlightCard' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/IdentidadGraficaPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 6,
+      "column": 10,
+      "message": "'SpotlightCard' is defined but never used."
+    },
+    {
+      "file": "src/components/servicios/PaidMediaPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 9,
+      "column": 7,
+      "message": "'stats' is assigned a value but never used."
+    },
+    {
+      "file": "src/components/servicios/WebDevPage.tsx",
+      "ruleId": "@typescript-eslint/no-unused-vars",
+      "severity": "warning",
+      "line": 3,
+      "column": 10,
+      "message": "'useState' is defined but never used."
+    },
+    {
+      "file": "src/lib/wp.ts",
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "severity": "error",
+      "line": 353,
+      "column": 34,
+      "message": "Unexpected any. Specify a different type."
+    },
+    {
+      "file": "src/lib/wp.ts",
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "severity": "error",
+      "line": 441,
+      "column": 28,
+      "message": "Unexpected any. Specify a different type."
+    },
+    {
+      "file": "src/lib/wp.ts",
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "severity": "error",
+      "line": 518,
+      "column": 18,
+      "message": "Unexpected any. Specify a different type."
+    }
+  ]
+}

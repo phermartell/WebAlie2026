@@ -1,0 +1,205 @@
+name: CI Next.js (PR Guard)
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-nextjs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-security:
+    name: Build, TypeScript & Dependency Audit (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Production build (Webpack)
+        run: npm run build
+
+      - name: Production dependency security audit (blocking on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Development & full dependency audit report (transparent, non-hiding)
+        run: |
+          set +e
+          npm audit --json > /tmp/audit-all.json
+          AUDIT_EXIT=$?
+          npm audit --omit=dev --json > /tmp/audit-prod.json
+          PROD_EXIT=$?
+          set -e
+          node - <<'NODE'
+          const fs = require("fs");
+          const all = JSON.parse(fs.readFileSync("/tmp/audit-all.json", "utf8"));
+          const prod = JSON.parse(fs.readFileSync("/tmp/audit-prod.json", "utf8"));
+          const am = all.metadata?.vulnerabilities || {};
+          const pm = prod.metadata?.vulnerabilities || {};
+          console.log("Production vulnerabilities:", JSON.stringify(pm));
+          console.log("Total (prod+dev) vulnerabilities:", JSON.stringify(am));
+          const lines = [
+            "### Dependency Audit Summary",
+            `- **Production (\`--omit=dev\`)**: ${pm.total ?? 0} (critical: ${pm.critical ?? 0}, high: ${pm.high ?? 0}, moderate: ${pm.moderate ?? 0}, low: ${pm.low ?? 0})`,
+            `- **Total (prod + dev)**: ${am.total ?? 0} (critical: ${am.critical ?? 0}, high: ${am.high ?? 0}, moderate: ${am.moderate ?? 0}, low: ${am.low ?? 0})`,
+          ];
+          const vulns = all.vulnerabilities || {};
+          const keys = Object.keys(vulns);
+          if (keys.length > 0) {
+            lines.push("", "| Package | Severity | Direct | Nodes |", "|---|---|---|---|");
+            for (const k of keys) {
+              const v = vulns[k];
+              lines.push(`| \`${k}\` | ${v.severity} | ${v.isDirect} | ${(v.nodes || []).join(", ")} |`);
+            }
+          }
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n\n");
+          }
+          NODE
+          echo "audit_all_exit=$AUDIT_EXIT audit_prod_exit=$PROD_EXIT"
+
+  eslint-baseline:
+    name: ESLint (New Error Gate & Pre-existing Debt Report)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Run ESLint and compare against identifiable baseline
+        run: |
+          set +e
+          npx eslint . --format json > /tmp/eslint-current.json
+          ESLINT_EXIT=$?
+          set -e
+          node - "$ESLINT_EXIT" <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+
+          const eslintExit = Number(process.argv[2] || 0);
+          const root = process.cwd();
+          const baseline = JSON.parse(
+            fs.readFileSync(".github/security/eslint-baseline.json", "utf8")
+          );
+          const raw = JSON.parse(fs.readFileSync("/tmp/eslint-current.json", "utf8"));
+
+          const sig = (item) =>
+            `${item.file}::${item.ruleId}::${item.severity}::${item.message}`;
+
+          const baselinePool = new Map();
+          for (const item of baseline.issues || []) {
+            const k = sig(item);
+            baselinePool.set(k, (baselinePool.get(k) || 0) + 1);
+          }
+
+          const current = [];
+          let totalErrors = 0;
+          let totalWarnings = 0;
+          for (const fileRes of raw) {
+            const rel = path.relative(root, fileRes.filePath).replace(/\\/g, "/");
+            for (const m of fileRes.messages) {
+              const sev = m.severity === 2 ? "error" : "warning";
+              if (sev === "error") totalErrors++;
+              else totalWarnings++;
+              current.push({
+                file: rel,
+                ruleId: m.ruleId || "unknown",
+                severity: sev,
+                line: m.line,
+                column: m.column,
+                message: (m.message || "").split(root).join("<repo>"),
+              });
+            }
+          }
+
+          const remaining = new Map(baselinePool);
+          const newErrors = [];
+          const newWarnings = [];
+
+          for (const item of current) {
+            const k = sig(item);
+            const avail = remaining.get(k) || 0;
+            if (avail > 0) {
+              remaining.set(k, avail - 1);
+            } else if (item.severity === "error") {
+              newErrors.push(item);
+            } else {
+              newWarnings.push(item);
+            }
+          }
+
+          const resolvedFromBaseline = [];
+          for (const [k, count] of remaining.entries()) {
+            if (count > 0) resolvedFromBaseline.push({ key: k, count });
+          }
+
+          console.log(`ESLint raw exit code: ${eslintExit}`);
+          console.log(
+            `Current totals: ${totalErrors} errors, ${totalWarnings} warnings (baseline: ${baseline.summary.errors} errors, ${baseline.summary.warnings} warnings)`
+          );
+          console.log(`New errors vs baseline: ${newErrors.length}`);
+          console.log(`New warnings vs baseline: ${newWarnings.length}`);
+
+          if (newErrors.length > 0) {
+            console.error("\nNEW ESLINT ERRORS DETECTED (not in baseline):");
+            for (const e of newErrors) {
+              console.error(`  - ${e.file}:${e.line}:${e.column} [${e.ruleId}] ${e.message}`);
+            }
+          }
+          if (newWarnings.length > 0) {
+            console.warn("\nNEW ESLINT WARNINGS DETECTED (not in baseline):");
+            for (const w of newWarnings) {
+              console.warn(`  - ${w.file}:${w.line}:${w.column} [${w.ruleId}] ${w.message}`);
+            }
+          }
+
+          const summary = [
+            "### ESLint Report (Honest Debt Tracking)",
+            `- **Raw ESLint exit code**: \`${eslintExit}\` (pre-existing debt is **not** hidden)`,
+            `- **Current totals**: **${totalErrors} errors**, **${totalWarnings} warnings**`,
+            `- **Baseline (\`${baseline.baseCommit.slice(0, 7)}\`)**: ${baseline.summary.errors} errors, ${baseline.summary.warnings} warnings`,
+            `- **New errors detected**: **${newErrors.length}**`,
+            `- **New warnings detected**: **${newWarnings.length}**`,
+            `- **Baseline items resolved in this PR**: ${resolvedFromBaseline.reduce((a, b) => a + b.count, 0)}`,
+          ];
+
+          if (newErrors.length > 0) {
+            summary.push("", "#### Blocking New Errors");
+            for (const e of newErrors) {
+              summary.push(`- \`${e.file}:${e.line}:${e.column}\` (\`${e.ruleId}\`): ${e.message}`);
+            }
+          }
+
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n\n");
+          }
+
+          if (newErrors.length > 0) {
+            process.exit(1);
+          }
+          NODE
