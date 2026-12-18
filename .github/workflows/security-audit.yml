@@ -1,0 +1,100 @@
+name: Weekly Security Audit
+
+on:
+  schedule:
+    # Todos los lunes a las 14:00 UTC (08:00 CST Ciudad de México)
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-security-audit:
+    name: npm Dependency Security Audit (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run production and full dependency audits
+        run: |
+          set +e
+          npm audit --omit=dev --json > /tmp/audit-prod.json
+          PROD_AUDIT_EXIT=$?
+          npm audit --json > /tmp/audit-all.json
+          ALL_AUDIT_EXIT=$?
+          set -e
+
+          node - "$PROD_AUDIT_EXIT" "$ALL_AUDIT_EXIT" <<'NODE'
+          const fs = require("fs");
+
+          const prodExit = Number(process.argv[2] || 0);
+          const allExit = Number(process.argv[3] || 0);
+          const prod = JSON.parse(fs.readFileSync("/tmp/audit-prod.json", "utf8"));
+          const all = JSON.parse(fs.readFileSync("/tmp/audit-all.json", "utf8"));
+
+          const pm = prod.metadata?.vulnerabilities || {};
+          const am = all.metadata?.vulnerabilities || {};
+          const severities = ["critical", "high", "moderate", "low", "info"];
+
+          const devCounts = {};
+          for (const s of severities) {
+            devCounts[s] = Math.max(0, (am[s] || 0) - (pm[s] || 0));
+          }
+          devCounts.total = Math.max(0, (am.total || 0) - (pm.total || 0));
+
+          console.log("Production audit exit:", prodExit, "summary:", JSON.stringify(pm));
+          console.log("Full audit exit:", allExit, "summary:", JSON.stringify(am));
+          console.log("Dev-only delta:", JSON.stringify(devCounts));
+
+          const summary = [
+            "## Weekly npm Dependency Security Audit",
+            "",
+            "| Scope | Critical | High | Moderate | Low | Info | Total |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+            `| **Production (\`--omit=dev\`)** | ${pm.critical || 0} | ${pm.high || 0} | ${pm.moderate || 0} | ${pm.low || 0} | ${pm.info || 0} | **${pm.total || 0}** |`,
+            `| **Dev-only (delta)** | ${devCounts.critical} | ${devCounts.high} | ${devCounts.moderate} | ${devCounts.low} | ${devCounts.info} | **${devCounts.total}** |`,
+            `| **All (prod + dev)** | ${am.critical || 0} | ${am.high || 0} | ${am.moderate || 0} | ${am.low || 0} | ${am.info || 0} | **${am.total || 0}** |`,
+          ];
+
+          const vulns = all.vulnerabilities || {};
+          const keys = Object.keys(vulns);
+          if (keys.length > 0) {
+            summary.push("", "### Reported Advisories", "", "| Package | Severity | Direct | Scope | Fix Available |", "|---|---|---|---|---|");
+            const prodKeys = new Set(Object.keys(prod.vulnerabilities || {}));
+            for (const k of keys) {
+              const v = vulns[k];
+              const scope = prodKeys.has(k) ? "prod" : "dev";
+              const fix = typeof v.fixAvailable === "object"
+                ? `${v.fixAvailable.name}@${v.fixAvailable.version}`
+                : String(Boolean(v.fixAvailable));
+              summary.push(`| \`${k}\` | ${v.severity} | ${v.isDirect} | ${scope} | ${fix} |`);
+            }
+          } else {
+            summary.push("", "No vulnerabilities reported by `npm audit`.");
+          }
+
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n\n");
+          }
+
+          const prodBlocking = (pm.critical || 0) + (pm.high || 0);
+          if (prodBlocking > 0) {
+            console.error(`FAIL: ${prodBlocking} high/critical vulnerability(ies) found in production dependencies.`);
+            process.exit(1);
+          }
+          if (prodExit !== 0 && !prod.metadata) {
+            console.error("FAIL: npm audit --omit=dev failed unexpectedly without metadata.");
+            process.exit(1);
+          }
+          NODE
